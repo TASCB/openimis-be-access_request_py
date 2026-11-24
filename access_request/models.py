@@ -154,7 +154,7 @@ class AccessRequest(HistoryModel):
     created_user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.DO_NOTHING, blank=True, null=True,
         related_name='access_requests')
-    assigned_username = models.CharField(max_length=8, blank=True, null=True)
+    assigned_username = models.CharField(max_length=25, blank=True, null=True)
     provisioning_error = models.TextField(blank=True, null=True)
 
     class Meta:

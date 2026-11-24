@@ -210,7 +210,11 @@ class AccessRequestService:
                 if not role_ids:
                     return {"success": False, "message": _("At least one role must be confirmed")}
 
-                username = (username or '').strip()[:8]  # core caps login_name at 8
+                username = (username or '').strip()
+                limit = int(AccessRequestConfig.username_max_length)
+                if not username or len(username) > limit:
+                    return {"success": False,
+                            "message": _("Username must be 1 to %(n)s characters") % {'n': limit}}
                 other_names, last_name = self._split_name(req.full_name)
                 data = {
                     'username': username,

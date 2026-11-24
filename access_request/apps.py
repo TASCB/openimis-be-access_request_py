@@ -57,6 +57,7 @@ DEFAULT_CONFIG = {
     'credential_delivery': 'TEMPORARY_PASSWORD',  # TEMPORARY_PASSWORD | SET_PASSWORD_LINK | BOTH
     'temporary_password_ttl_seconds': 900,
     'default_user_language': 'en',
+    'username_max_length': 21,
     'seed_profiles': True,
     'seed_sections': True,          # seed the directorates as auth.Group "sections"
 }
@@ -84,6 +85,7 @@ class AccessRequestConfig(AppConfig):
     credential_delivery = 'TEMPORARY_PASSWORD'
     temporary_password_ttl_seconds = 900
     default_user_language = 'en'
+    username_max_length = 21
     seed_profiles = True
     seed_sections = True
 
