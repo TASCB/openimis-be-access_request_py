@@ -1,7 +1,8 @@
 """Starting values for one AccessProfile per TASAF HQ job title; edited in the MIS afterwards."""
 
 COUNTRYWIDE = 'Country-wide access (HQ)'
-REGISTRY_VIEWER = 'Registry Viewer'
+# managers and directors, on top of their own roles
+MANAGEMENT = ['Registry Viewer', 'Reports Viewer']
 
 
 DIRECTORATES = {'EDO': 0, 'DIA': 1, 'DFA': 2, 'DIDS': 3, 'DP': 4}
@@ -14,26 +15,26 @@ def section_name(directorate):
 
 # (code, title, directorate, role names)
 TITLE_PROFILES = [
-    ('ED', 'Executive Director', 'EDO', ['Payment Approver', 'Executive Viewer', REGISTRY_VIEWER, COUNTRYWIDE]),
-    ('CLM', 'Coordination and Logistics Manager', 'EDO', ['Coordination Line Manager', REGISTRY_VIEWER, COUNTRYWIDE]),
+    ('ED', 'Executive Director', 'EDO', ['Payment Approver', 'Executive Viewer', *MANAGEMENT, COUNTRYWIDE]),
+    ('CLM', 'Coordination and Logistics Manager', 'EDO', ['Coordination Line Manager', *MANAGEMENT, COUNTRYWIDE]),
     ('CLO', 'Coordination Logistics Officer', 'EDO', ['Coordination Officer (maker)', COUNTRYWIDE]),
-    ('CM', 'Communication Manager', 'DIDS', ['Communications Manager', REGISTRY_VIEWER, COUNTRYWIDE]),
+    ('CM', 'Communication Manager', 'DIDS', ['Communications Manager', *MANAGEMENT, COUNTRYWIDE]),
     ('CO', 'Communication Officer', 'DIDS', ['Communications Officer', COUNTRYWIDE]),
-    ('DIA', 'Director of Internal Audit', 'DIA', ['Internal Auditor', REGISTRY_VIEWER, COUNTRYWIDE]),
-    ('IAM', 'Internal Audit Manager', 'DIA', ['Internal Auditor', REGISTRY_VIEWER, COUNTRYWIDE]),
+    ('DIA', 'Director of Internal Audit', 'DIA', ['Internal Auditor', *MANAGEMENT, COUNTRYWIDE]),
+    ('IAM', 'Internal Audit Manager', 'DIA', ['Internal Auditor', *MANAGEMENT, COUNTRYWIDE]),
     ('IA', 'Internal Auditor', 'DIA', ['Internal Auditor', COUNTRYWIDE]),
     ('DFA', 'Director of Finance and Administration', 'DFA',
-     ['Payment Approver', 'Finance and Administration Viewer', REGISTRY_VIEWER, COUNTRYWIDE]),
-    ('AM', 'Accounts Manager', 'DFA', ['Payment Approver', REGISTRY_VIEWER, COUNTRYWIDE]),
-    ('DM', 'Disbursement Manager', 'DFA', ['Payment Approver', REGISTRY_VIEWER, COUNTRYWIDE]),
+     ['Payment Approver', 'Finance and Administration Viewer', *MANAGEMENT, COUNTRYWIDE]),
+    ('AM', 'Accounts Manager', 'DFA', ['Payment Approver', *MANAGEMENT, COUNTRYWIDE]),
+    ('DM', 'Disbursement Manager', 'DFA', ['Payment Approver', *MANAGEMENT, COUNTRYWIDE]),
     ('AFA', 'Accountant - Final Accounts', 'DFA', ['Finance Manager (Reviewer)', COUNTRYWIDE]),
-    ('EPC', 'E-Payment Coordinator', 'DFA', ['Finance Manager (Reviewer)', REGISTRY_VIEWER, COUNTRYWIDE]),
+    ('EPC', 'E-Payment Coordinator', 'DFA', ['Finance Manager (Reviewer)', *MANAGEMENT, COUNTRYWIDE]),
     ('AD', 'Accountant - Disbursements', 'DFA', ['Disbursement Maker', COUNTRYWIDE]),
     ('EPO', 'E-Payment Officer', 'DFA', ['Disbursement Maker', COUNTRYWIDE]),
-    ('HRM', 'Human Resource Manager', 'DFA', ['Access Request Sponsor', REGISTRY_VIEWER]),
+    ('HRM', 'Human Resource Manager', 'DFA', ['Access Request Sponsor', *MANAGEMENT]),
     ('DIDS', 'Director of IT and Delivery Systems', 'DIDS',
-     ['ICT Access Approver', 'Delivery Systems Viewer', REGISTRY_VIEWER, COUNTRYWIDE]),
-    ('IT-M', 'IT - Manager', 'DIDS', ['System Administrator', 'ICT Access Approver', REGISTRY_VIEWER, COUNTRYWIDE]),
+     ['ICT Access Approver', 'Delivery Systems Viewer', *MANAGEMENT, COUNTRYWIDE]),
+    ('IT-M', 'IT - Manager', 'DIDS', ['System Administrator', 'ICT Access Approver', *MANAGEMENT, COUNTRYWIDE]),
     ('ISAO', 'Infrastructure and Systems Administration Officer', 'DIDS', ['System Administrator', COUNTRYWIDE]),
     ('NA', 'Network Administrator', 'DIDS', ['System Administrator', COUNTRYWIDE]),
     ('SASO', 'Senior Application Support Officer', 'DIDS', ['System Administrator', COUNTRYWIDE]),
@@ -42,21 +43,21 @@ TITLE_PROFILES = [
     # Temporary until developer access is decided.
     ('SSDO', 'Senior System Development Officer', 'DIDS', ['IMIS Administrator', COUNTRYWIDE]),
     ('SDO', 'System Development Officer', 'DIDS', ['IMIS Administrator', COUNTRYWIDE]),
-    ('DP', 'Director of Programs', 'DP', ['Director of Programs', 'Programs Viewer', REGISTRY_VIEWER, COUNTRYWIDE]),
-    ('PCT-M', 'Productive Cash Transfer Manager', 'DP', ['PCT Manager', REGISTRY_VIEWER, COUNTRYWIDE]),
-    ('EIM', 'Economic Inclusion Manager', 'DP', ['PCT Manager', REGISTRY_VIEWER, COUNTRYWIDE]),
+    ('DP', 'Director of Programs', 'DP', ['Director of Programs', 'Programs Viewer', *MANAGEMENT, COUNTRYWIDE]),
+    ('PCT-M', 'Productive Cash Transfer Manager', 'DP', ['PCT Manager', *MANAGEMENT, COUNTRYWIDE]),
+    ('EIM', 'Economic Inclusion Manager', 'DP', ['PCT Manager', *MANAGEMENT, COUNTRYWIDE]),
     ('PCT-O', 'Productive Cash Transfer Officer', 'DP', ['PCT Officer', 'Data Import Officer', COUNTRYWIDE]),
     ('EI-O', 'Economic Inclusion Officer', 'DP', ['PCT Officer', COUNTRYWIDE]),
-    ('SM', 'Safeguard Manager', 'DP', ['Grievance Manager', REGISTRY_VIEWER, COUNTRYWIDE]),
+    ('SM', 'Safeguard Manager', 'DP', ['Grievance Manager', *MANAGEMENT, COUNTRYWIDE]),
     ('GRO', 'Grievance Redressal Officer', 'DP', ['Grievance Officer', COUNTRYWIDE]),
     ('GRA', 'Assistant Grievance Redressal', 'DP', ['GRM Intake', COUNTRYWIDE]),
     ('POCD', 'PO - Community Development', 'DP', ['Council Coordinator', COUNTRYWIDE]),
     ('POCGC', 'Project Officer Climate, Gender and Cross Cutting', 'DP', ['Council Coordinator', COUNTRYWIDE]),
     ('POE', 'PO - Environment', 'DP', ['Council Coordinator', COUNTRYWIDE]),
-    ('CSPW-M', 'Climate Smart Public Works Manager', 'DP', ['Council Coordinator', REGISTRY_VIEWER, COUNTRYWIDE]),
+    ('CSPW-M', 'Climate Smart Public Works Manager', 'DP', ['Council Coordinator', *MANAGEMENT, COUNTRYWIDE]),
     ('CSPW-O', 'Climate Smart Public Works Officer', 'DP', ['M&E Officer', COUNTRYWIDE]),
     ('TI-O', 'Targeted Infrastructure Officer', 'DP', ['M&E Officer', COUNTRYWIDE]),
-    ('MEL-M', 'Monitoring and Evaluation Manager', 'DIDS', ['M&E Manager', REGISTRY_VIEWER, COUNTRYWIDE]),
+    ('MEL-M', 'Monitoring and Evaluation Manager', 'DIDS', ['M&E Manager', *MANAGEMENT, COUNTRYWIDE]),
     ('MELO', 'Monitoring and Evaluation Officer', 'DIDS', ['M&E Officer', COUNTRYWIDE]),
     ('TMO', 'TASAF Monitoring Officer', 'DIDS', ['TMO']),
 ]
