@@ -137,16 +137,14 @@ def _seed_admin_rights(apps):
 
 
 def _seed_sections(apps):
-    """Idempotently ensure the directorates exist as django auth.Group rows (the public form's
-    Section dropdown loads from these)."""
+    """Ensure the directorates exist as auth.Group rows for the public form's Section list."""
     Group = apps.get_model('auth', 'Group')
     for name in SECTION_USER_GROUPS + PAA_SECTION_GROUPS:
         Group.objects.get_or_create(name=name)
 
 
 def _seed_paa_roles(apps):
-    """Idempotently ensure the PAA sections (TMO/PSSC/PSSNA) also exist as core.Role rows with a
-    baseline right, so they carry some permission out of the box (edited later via the admin)."""
+    """Ensure the PAA sections (TMO/PSSC/PSSNA) exist as core.Role rows with a baseline right."""
     Role = apps.get_model('core', 'Role')
     RoleRight = apps.get_model('core', 'RoleRight')
     for name in PAA_SECTION_GROUPS:

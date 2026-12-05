@@ -1,19 +1,4 @@
-"""Public (unauthenticated) DRF endpoints for the Access Request module.
-
-The landing page is served to people who do NOT have a login, so submission cannot
-go through GraphQL (which requires auth).  These endpoints are ``AllowAny`` with
-empty ``authentication_classes`` and are hardened with a per-IP rate limit + honeypot
-(+ pluggable CAPTCHA) — mirroring the Training QR self check-in.  They only *record*
-an inert ``AccessRequest``; nothing is granted until two staff approve.
-
-Endpoints:
-  GET  /api/access_request/profiles/            → active curated profiles (for the form)
-  GET  /api/access_request/sections/            → active User Groups (auth.Group) for the Section dropdown
-  GET  /api/access_request/units/               → active units of the directorates, for the Unit dropdown
-  GET  /api/access_request/locations/?parent=   → children of a location (roots when absent) for cascading pickers
-  POST /api/access_request/submit/              → create a request
-  GET  /api/access_request/status/<ref_code>/   → coarse status by reference code
-"""
+"""Public endpoints, rate-limited per IP with a honeypot; they only record an inert request."""
 import logging
 import re
 
@@ -69,15 +54,12 @@ def normalize_phone(raw):
 
 
 def client_ip(request):
-    """The applicant's IP for rate limiting: nginx sets X-Real-IP; REMOTE_ADDR alone would be
-    the nginx address once the frontend container gets a new IP."""
+    """The applicant's IP from nginx's X-Real-IP; REMOTE_ADDR is the proxy."""
     return request.META.get('HTTP_X_REAL_IP') or request.META.get('REMOTE_ADDR') or 'anon'
 
 
 def _passes_captcha(data):
-    # Placeholder — wire a provider (Turnstile/hCaptcha) here and flip
-    # AccessRequestConfig.captcha_enabled. For now anti-bot relies on the honeypot +
-    # per-IP rate limit.
+    # Placeholder: no CAPTCHA provider yet; honeypot + rate limit only.
     if not AccessRequestConfig.captcha_enabled:
         return True
     return bool((data.get('captcha_token') or '').strip())
@@ -100,11 +82,7 @@ class AccessProfileListView(views.APIView):
 
 
 class SectionListView(views.APIView):
-    """Public list of openIMIS User Groups (django ``auth.Group``) for the Section dropdown.
-
-    Only the id (stored) + name (shown) are exposed — no membership or other detail. This is the
-    same ``auth.Group`` set openIMIS uses for ``auto_provisioning_user_group``; seeded from the
-    organogram directorates (``SECTION_USER_GROUPS``)."""
+    """Public id + name of the section user groups, for the Section dropdown."""
     authentication_classes = []
     permission_classes = [AllowAny]
 
@@ -129,13 +107,7 @@ class UnitListView(views.APIView):
 
 
 class LocationListView(views.APIView):
-    """Public, cascading location lookup for the administrative-location pickers.
-
-    Returns the children of the ``parent`` location (or the top-level roots when ``parent`` is
-    absent), reading the configured ``Location`` hierarchy + type straight from the DB. Because it
-    walks ``parent``/``type`` rather than assuming a fixed depth, it serves BOTH the Mainland
-    Region→District→Ward→Village chain and the Zanzibar (Unguja/Pemba PAA) structure with no
-    special-case logic — exactly the hierarchy configured in openIMIS / api-etl."""
+    """Children of ``parent`` (roots when absent), so any configured hierarchy depth works."""
     authentication_classes = []
     permission_classes = [AllowAny]
 
@@ -244,8 +216,7 @@ class AccessRequestSubmitView(views.APIView):
         if invalid:
             return Response({'error': 'invalid_fields', 'fields': invalid}, status=400)
 
-        # One open application per email: a resubmission would otherwise start a second
-        # Manager→ICT approval for the same person.
+        # One open application per email.
         if AccessRequest.objects.filter(email__iexact=email, is_deleted=False) \
                 .exclude(status__in=TERMINAL_STATUSES).exists():
             return Response({'error': 'duplicate_request', 'fields': {'email': 'duplicate'}}, status=409)
@@ -267,9 +238,7 @@ class AccessRequestSubmitView(views.APIView):
             'applicant_signature': data.get('applicant_signature'),
             'user_category': category,
             'administrative_level': admin_level,
-            # Coerce empty strings to None: the form posts '' for these id fields when the
-            # category hides them (TASAF_STAFF / OTHER send no location), and '' breaks the
-            # integer/uuid FK columns on save.
+            # The form posts '' for hidden id fields; '' breaks the FK columns.
             'profile_id': profile_id,
             'requested_location_id': data.get('requested_location_id') or None,
         }

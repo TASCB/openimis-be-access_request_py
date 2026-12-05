@@ -46,11 +46,9 @@ class AccessProfileGQLType(DjangoObjectType):
 
 class AccessRequestGQLType(DjangoObjectType):
     uuid = graphene.String(source='uuid')
-    # Active accounts already using this email, looked up live so reviewers see the
-    # current state. Not exposed publicly: it would tell anyone whether an email has an account.
+    # Not exposed publicly: it would tell anyone whether an email has an account.
     existing_user_logins = graphene.List(graphene.String)
-    # The engine request behind this application. Resolved here, under the access request's own
-    # rights, so a line manager can see the chain without holding the engine's search right.
+    # Under this module's rights, so a line manager needs no engine search right.
     approval = graphene.Field(ApprovalRequestGQLType)
     approver_group_name = graphene.String()
 

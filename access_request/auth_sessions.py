@@ -1,13 +1,4 @@
-"""Browser sessions: which browsers are signed in as a user, and ending them.
-
-openIMIS signs users in with stateless JWTs and keeps no record of them. This module wraps the
-configured JWT decode handler, so every token the backend accepts (GraphQL, REST, refresh) passes
-through `check`: the first time a session is seen it is recorded, and a session that was ended is
-refused. A session is the user plus the token's `origIat`, which every refresh carries over.
-
-The answer for a session is cached for a minute, so a busy browser costs one database query a minute;
-ending a session overwrites its cache entry, so it takes effect on the next request.
-"""
+"""Browser sessions: record each user + token `origIat` seen, and refuse ended ones."""
 import hashlib
 import logging
 import time
@@ -131,8 +122,7 @@ def _alive(user):
 
     now = timezone.now()
     hint = key_hint(user)
-    # Gone for good: past renewal, plus a day for the last token. Kept until then so an ended
-    # session stays refused for as long as its tokens could work.
+    # Kept until past renewal plus a day, so an ended session stays refused while its tokens could work.
     stale = int((now - jwt_settings.JWT_REFRESH_EXPIRATION_DELTA - timedelta(days=1)).timestamp())
     AuthSession.objects.filter(user=user, orig_iat__lt=stale).delete()
     sessions = AuthSession.objects.filter(

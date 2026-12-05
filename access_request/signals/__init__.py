@@ -1,9 +1,4 @@
-"""Service-signal bindings for access_request.
-
-Binds the domain adapter to the generic Approval Engine's terminal hook. This is the OpenIMIS-native
-cross-module pattern (same as payment_cycle binding to ``task_service.complete_task``) — the approval
-engine never imports access_request; access_request binds itself to the engine's outcome.
-"""
+"""Binds this module's adapter to ``approval_service.finalized``."""
 import logging
 
 logger = logging.getLogger(__name__)

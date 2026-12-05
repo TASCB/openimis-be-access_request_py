@@ -1,18 +1,4 @@
-"""Service layer for the Access Request / Account Provisioning module.
-
-- ``AccessProfileService`` — CRUD for curated profiles (``core.services.BaseService``).
-- ``AccessRequestService`` — the workflow chokepoint: public ``submit`` (which hands the
-  two-level Manager→ICT sign-off to the generic Approval Engine, flow
-  ``ACCESS_REQUEST_ACCOUNT``) and ``provision`` (which, once the engine's adapter has set the
-  request to ``ICT_APPROVED``, calls into ``core`` to create/reactivate the interactive user and
-  email a set-password link). Approvals live entirely in the engine's
-  ApprovalRequest/Step/Decision rows and surface in the standard Tasks inbox — this module no
-  longer keeps its own approval table.
-
-Privilege guardrail: ``provision`` only grants the role ids the approver explicitly
-confirms, and ``_assert_can_grant`` rejects any role the approver does not themselves
-hold — the public "profile" is only a suggestion.
-"""
+"""Access profiles and the request workflow: public submit, engine sign-off, provisioning."""
 import logging
 import secrets
 import string
@@ -113,8 +99,7 @@ def approver_group_id(unit, profile, section_group_id):
 
 
 class AccessRequestService:
-    """Standalone workflow service (not BaseService CRUD — the public submit path has
-    no authenticated user, and the approval transitions are bespoke)."""
+    """Workflow service; not BaseService, as public submit has no authenticated user."""
 
     def __init__(self, user=None):
         self.user = user
@@ -122,11 +107,7 @@ class AccessRequestService:
     # -- public submission -------------------------------------------------
     @register_service_signal('access_request_service.submit')
     def submit(self, payload):
-        """Create an inert request from the *untrusted* public form.
-
-        ``payload`` keys: request_type, full_name, organization_paa, section,
-        section_group_id (auth.Group id), designation, email, phone, applicant_signature,
-        user_category, administrative_level, profile_id (uuid), requested_location_id (int)."""
+        """Create an inert request from the untrusted public form."""
         try:
             with transaction.atomic():
                 profile = None
@@ -168,17 +149,12 @@ class AccessRequestService:
                     requested_location_id=payload.get('requested_location_id'),
                     status=RequestStatus.SUBMITTED,
                 )
-                # Public submit has no logged-in user → record it against the system core user
-                # (HistoryModel.save needs a real user, not just an audit id).
+                # HistoryModel.save needs a real user; public submit has none, so use the system user.
                 system_user = self.user if getattr(self.user, 'username', None) else self._system_core_user()
                 if not system_user:
                     raise RuntimeError(_("No system user available to record the request"))
                 req.save(user=system_user)
 
-                # The two-level Manager→ICT sign-off is owned entirely by the generic Approval
-                # Engine (flow ACCESS_REQUEST_ACCOUNT). It creates the steps + the Tasks inbox and,
-                # on final approval, its adapter sets this request to ICT_APPROVED (ready to
-                # provision). There is no legacy in-module approval path.
                 if not self._start_engine_approval(req):
                     raise RuntimeError(_("Approval engine could not start the request"))
 
@@ -190,10 +166,7 @@ class AccessRequestService:
     # -- provisioning (after the engine reaches ICT_APPROVED) --------------
     @register_service_signal('access_request_service.provision')
     def provision(self, request_id, role_ids, username, district_ids=None):
-        """Create (or reactivate) the core interactive user and email a set-password
-        link.  ``role_ids`` are the approver-CONFIRMED core Role ids.
-
-        This, not the approval finalising, is the moment the account exists."""
+        """Create or reactivate the user with the confirmed ``role_ids`` and email a set-password link."""
         try:
             check_authentication(self.user)
             if not self.user.has_perms(AccessRequestConfig.gql_ict_approve_perms):
@@ -299,8 +272,7 @@ class AccessRequestService:
         return entry['password']
 
     def _assert_can_grant(self, role_ids):
-        """Holders of the user-create right may grant any role except IMIS Administrator;
-        others only roles they hold themselves."""
+        """User-create holders may grant any role but IMIS Administrator; others only their own roles."""
         if getattr(self.user, 'is_imis_admin', False) or getattr(self.user, 'is_superuser', False):
             return
         admin_roles = [r.id for r in Role.objects.filter(id__in=role_ids or [], validity_to__isnull=True)
@@ -321,8 +293,7 @@ class AccessRequestService:
                 _("You may not grant roles you do not hold: %(roles)s") % {"roles": forbidden})
 
     def _send_credentials(self, req, username):
-        """Email the set-password link. A failure here leaves an account nobody can log into,
-        so it is recorded on the request instead of only logged."""
+        """Email the set-password link; a failure is recorded on the request, not only logged."""
         try:
             if AccessRequestConfig.credential_delivery == 'SET_PASSWORD_LINK':
                 # emails a tokenized /set_password link; no plaintext secret is stored
@@ -340,14 +311,12 @@ class AccessRequestService:
         logger.info("access_request %s rejected", req.reference_code)
 
     def _system_core_user(self):
-        """The conventional system/Admin core.User (audit id 1), used as the requester for a
-        public (unauthenticated) submission routed through the approval engine."""
+        """The system core.User (audit id 1), requester of public submissions."""
         return User.objects.filter(
             i_user_id=SYSTEM_AUDIT_USER_ID, validity_to__isnull=True).first()
 
     def _start_engine_approval(self, req):
-        """Route the two-level sign-off through the generic Approval Engine. Returns True if the
-        engine took ownership; False to fall back to the legacy slots (rollback-safe)."""
+        """Hand the two-level sign-off to the Approval Engine; True when it took the request."""
         try:
             from approval.services import ApprovalService
         except Exception as exc:

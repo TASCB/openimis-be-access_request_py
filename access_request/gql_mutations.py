@@ -1,14 +1,4 @@
-"""GraphQL mutations for the Access Request module.
-
-- ``AccessProfile`` CRUD follows the openIMIS ``BaseHistoryModel*MutationMixin +
-  BaseMutation`` pattern, journaling through ``AccessProfileMutation``.
-- The workflow mutations (``ManagerApprove/Reject``, ``IctApprove/Reject``,
-  ``ProvisionAccessRequest``) are bespoke ``BaseMutation`` subclasses delegating to
-  ``AccessRequestService``.
-
-Public *submission* is NOT a GraphQL mutation — it comes in through the
-unauthenticated DRF endpoint in ``views.py`` (see ``docs/00-overview.md`` §8).
-"""
+"""Access Request mutations. Public submission is the REST endpoint in ``views.py``, not GraphQL."""
 import graphene
 from django.core.exceptions import PermissionDenied
 from django.utils.translation import gettext as _
@@ -129,14 +119,10 @@ class DeleteAccessProfileMutation(BaseHistoryModelDeleteMutationMixin, BaseMutat
 
 
 # ===========================================================================
-# Workflow: provisioning (the Manager→ICT sign-off is owned by the Approval Engine —
-# approve/reject via approveApprovalStep / the Tasks inbox, not this module).
+# Workflow: provisioning (the Manager→ICT sign-off belongs to the Approval Engine)
 # ===========================================================================
 class ProvisionAccessRequestMutation(BaseMutation):
-    """Create/reactivate the core user with the CONFIRMED roles + email credentials.
-
-    Gated on ``AccessRequest.status == ICT_APPROVED`` — the state the Approval Engine's
-    ``approval_service.finalized`` adapter sets once both sign-off steps are approved."""
+    """Create or reactivate the user with the confirmed roles; only from ICT_APPROVED."""
     _mutation_module = "access_request"
     _mutation_class = "ProvisionAccessRequestMutation"
 

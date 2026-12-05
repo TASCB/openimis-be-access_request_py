@@ -45,11 +45,7 @@ TERMINAL_STATUSES = (RequestStatus.PROVISIONED, RequestStatus.REJECTED)
 
 
 class AccessProfile(HistoryModel):
-    """A friendly, config-driven access label shown on the public form.
-
-    Holds the *suggested* core Role id(s) and default scope; these only pre-fill the
-    approver's choice — the real Role(s) are confirmed by staff at approval time.
-    """
+    """An access label on the public form; its roles only pre-fill the approver's choice."""
     code = models.CharField(max_length=255, blank=False, null=False)
     name = models.CharField(max_length=255, blank=False, null=False)
     description = models.TextField(blank=True, null=True)
@@ -96,10 +92,7 @@ class AccessUnit(models.Model):
 
 
 class SectionSponsor(models.Model):
-    """Which role signs the MANAGER step for applications from a section.
-
-    Without a row the step falls back to "any holder of the manager-approve right".
-    """
+    """Which role signs the MANAGER step for a section; none = any manager-approve holder."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     section_group = models.OneToOneField(
         'auth.Group', on_delete=models.CASCADE, related_name='access_sponsor')
@@ -180,20 +173,14 @@ class AccessRequestMutation(UUIDModel, ObjectMutation):
 
 
 class AuthSession(models.Model):
-    """One signed-in browser: a sign-in and the token refreshes that follow it.
-
-    openIMIS tokens are stateless JWTs. A refresh keeps the sign-in's `origIat`, so a user and that
-    timestamp name one session for its whole life. A row is recorded the first time a token is seen
-    (see `auth_sessions`), and an ended row makes every token of that session refused from then on.
-    """
+    """One signed-in browser (user + `origIat`); once ended, its tokens are refused."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey('core.User', on_delete=models.CASCADE, related_name='+')
     # The sign-in time as the token carries it (`origIat`, seconds since the epoch).
     orig_iat = models.BigIntegerField()
     user_agent = models.TextField(blank=True, default='')
     ip_address = models.CharField(max_length=45, blank=True, default='')
-    # A fingerprint of the user's signing key when the session began: a password change replaces the
-    # key, which silently ends every session signed with the old one.
+    # Signing-key fingerprint: a password change replaces the key and ends the session.
     key_hint = models.CharField(max_length=16, blank=True, default='')
     last_seen_at = models.DateTimeField()
     ended_at = models.DateTimeField(blank=True, null=True)
