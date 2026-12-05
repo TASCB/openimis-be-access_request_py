@@ -15,7 +15,8 @@ def section_name(directorate):
 
 # (code, title, directorate, role names)
 TITLE_PROFILES = [
-    ('ED', 'Executive Director', 'EDO', ['Payment Approver', 'Executive Viewer', *MANAGEMENT, COUNTRYWIDE]),
+    ('ED', 'Executive Director', 'EDO',
+     ['Payment Approver', 'Disbursement Signer - Executive Director', 'Executive Viewer', *MANAGEMENT, COUNTRYWIDE]),
     ('CLM', 'Coordination and Logistics Manager', 'EDO', ['Coordination Line Manager', *MANAGEMENT, COUNTRYWIDE]),
     ('CLO', 'Coordination Logistics Officer', 'EDO', ['Coordination Officer (maker)', COUNTRYWIDE]),
     ('CM', 'Communication Manager', 'DIDS', ['Communications Manager', *MANAGEMENT, COUNTRYWIDE]),
@@ -24,7 +25,8 @@ TITLE_PROFILES = [
     ('IAM', 'Internal Audit Manager', 'DIA', ['Internal Auditor', *MANAGEMENT, COUNTRYWIDE]),
     ('IA', 'Internal Auditor', 'DIA', ['Internal Auditor', COUNTRYWIDE]),
     ('DFA', 'Director of Finance and Administration', 'DFA',
-     ['Payment Approver', 'Finance and Administration Viewer', *MANAGEMENT, COUNTRYWIDE]),
+     ['Payment Approver', 'Disbursement Signer - DFA', 'Finance and Administration Viewer', *MANAGEMENT,
+      COUNTRYWIDE]),
     ('AM', 'Accounts Manager', 'DFA', ['Payment Approver', *MANAGEMENT, COUNTRYWIDE]),
     ('DM', 'Disbursement Manager', 'DFA', ['Payment Approver', *MANAGEMENT, COUNTRYWIDE]),
     ('AFA', 'Accountant - Final Accounts', 'DFA', ['Finance Manager (Reviewer)', COUNTRYWIDE]),
@@ -43,7 +45,9 @@ TITLE_PROFILES = [
     # Temporary until developer access is decided.
     ('SSDO', 'Senior System Development Officer', 'DIDS', ['IMIS Administrator', COUNTRYWIDE]),
     ('SDO', 'System Development Officer', 'DIDS', ['IMIS Administrator', COUNTRYWIDE]),
-    ('DP', 'Director of Programs', 'DP', ['Director of Programs', 'Programs Viewer', *MANAGEMENT, COUNTRYWIDE]),
+    ('DP', 'Director of Programs', 'DP',
+     ['Director of Programs', 'Disbursement Signer - Director of Programs', 'Programs Viewer', *MANAGEMENT,
+      COUNTRYWIDE]),
     ('PCT-M', 'Productive Cash Transfer Manager', 'DP', ['PCT Manager', *MANAGEMENT, COUNTRYWIDE]),
     ('EIM', 'Economic Inclusion Manager', 'DP', ['PCT Manager', *MANAGEMENT, COUNTRYWIDE]),
     ('PCT-O', 'Productive Cash Transfer Officer', 'DP', ['PCT Officer', 'Data Import Officer', COUNTRYWIDE]),
