@@ -42,7 +42,7 @@ LEGACY_SECTIONS = {
 }
 
 PAA_SECTION_GROUPS = ['TMO', 'PSSC', 'PSSNA']
-PAA_ROLE_BASIC_RIGHTS = [101001]
+PAA_ROLE_BASIC_RIGHTS = []
 
 DEFAULT_CONFIG = {
     'gql_request_search_perms': ['230101'],
