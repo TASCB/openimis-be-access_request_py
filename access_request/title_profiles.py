@@ -28,7 +28,7 @@ TITLE_PROFILES = [
      ['Disbursement Signer - DFA', 'Finance and Administration Viewer', *MANAGEMENT,
       COUNTRYWIDE]),
     ('AM', 'Accounts Manager', 'DFA', ['Payment Approver', *MANAGEMENT, COUNTRYWIDE]),
-    ('DM', 'Disbursement Manager', 'DFA', ['Payment Approver', *MANAGEMENT, COUNTRYWIDE]),
+    ('DM', 'Disbursement Manager', 'DFA', ['Disbursement Manager', *MANAGEMENT, COUNTRYWIDE]),
     ('AFA', 'Accountant - Final Accounts', 'DFA', ['E-Payment Coordinator', COUNTRYWIDE]),
     ('EPC', 'E-Payment Coordinator', 'DFA', ['E-Payment Coordinator', *MANAGEMENT, COUNTRYWIDE]),
     ('AD', 'Accountant - Disbursements', 'DFA', ['E-Payment Officer', COUNTRYWIDE]),
