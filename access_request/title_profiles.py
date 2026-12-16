@@ -50,7 +50,7 @@ TITLE_PROFILES = [
       COUNTRYWIDE]),
     ('PCT-M', 'Productive Cash Transfer Manager', 'DP', ['PCT Manager', *MANAGEMENT, COUNTRYWIDE]),
     ('EIM', 'Economic Inclusion Manager', 'DP', ['PCT Manager', *MANAGEMENT, COUNTRYWIDE]),
-    ('PCT-O', 'Productive Cash Transfer Officer', 'DP', ['PCT Officer', 'Data Import Officer', COUNTRYWIDE]),
+    ('PCT-O', 'Productive Cash Transfer Officer', 'DP', ['PCT Officer', COUNTRYWIDE]),
     ('EI-O', 'Economic Inclusion Officer', 'DP', ['PCT Officer', COUNTRYWIDE]),
     ('SM', 'Safeguard Manager', 'DP', ['Grievance Manager', *MANAGEMENT, COUNTRYWIDE]),
     ('GRO', 'Grievance Redressal Officer', 'DP', ['Grievance Officer', COUNTRYWIDE]),
